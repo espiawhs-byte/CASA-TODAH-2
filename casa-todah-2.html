@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Casa Todah #2</title>
+<style>
+  :root {
+    --crema: #f7f3ea; --crema-2: #efe8d8; --sage: #8a9a7e; --sage-dark: #5f7058;
+    --beige: #d9cdb5; --texto: #4a4338; --texto-suave: #786f5e; --acento: #b08d57; --blanco: #fffdf8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', serif; background: var(--crema); color: var(--texto); line-height: 1.6; overflow-x: hidden; }
+  h1, h2, h3 { font-weight: 400; letter-spacing: 1px; }
+  .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 1s ease, transform 1s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(247,243,234,0.92); backdrop-filter: blur(8px); padding: 18px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(138,154,126,0.2); }
+  nav .logo { font-size: 1.3rem; color: var(--sage-dark); letter-spacing: 2px; }
+  nav .logo span { font-style: italic; color: var(--acento); }
+  nav ul { display: flex; list-style: none; gap: 24px; }
+  nav ul li a { text-decoration: none; color: var(--texto); font-size: 0.92rem; transition: color 0.3s; position: relative; }
+  nav ul li a:hover { color: var(--sage-dark); }
+  nav ul li a::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 1px; background: var(--acento); transition: width 0.3s ease; }
+  nav ul li a:hover::after { width: 100%; }
+  .nav-toggle { display: none; cursor: pointer; font-size: 1.5rem; color: var(--sage-dark); background: none; border: none; }
+  @media (max-width: 900px) {
+    nav ul { position: fixed; top: 64px; right: -100%; flex-direction: column; background: var(--crema); width: 70%; height: 100vh; padding: 40px 30px; gap: 24px; transition: right 0.4s ease; box-shadow: -5px 0 20px rgba(0,0,0,0.05); }
+    nav ul.open { right: 0; }
+    .nav-toggle { display: block; }
+  }
+
+  .hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; background: linear-gradient(160deg, var(--crema) 0%, var(--crema-2) 50%, var(--beige) 100%); overflow: hidden; }
+  .hero::before { content: '🌿'; position: absolute; font-size: 8rem; opacity: 0.06; top: 10%; left: 8%; transform: rotate(-15deg); }
+  .hero::after { content: '🌿'; position: absolute; font-size: 10rem; opacity: 0.06; bottom: 5%; right: 5%; transform: rotate(20deg) scaleX(-1); }
+  .hero-content { max-width: 800px; padding: 0 20px; z-index: 2; }
+  .hero-tag { font-size: 0.95rem; letter-spacing: 4px; text-transform: uppercase; color: var(--sage-dark); margin-bottom: 18px; opacity: 0; animation: fadeUp 1.2s ease 0.2s forwards; }
+  .hero h1 { font-size: clamp(2.8rem, 8vw, 5.5rem); color: var(--texto); margin-bottom: 14px; opacity: 0; animation: fadeUp 1.2s ease 0.4s forwards; }
+  .hero .meaning { font-style: italic; font-size: clamp(1.3rem, 3vw, 1.8rem); color: var(--acento); margin-bottom: 26px; opacity: 0; animation: fadeUp 1.2s ease 0.6s forwards; }
+  .hero p.desc { font-size: 1.1rem; color: var(--texto-suave); max-width: 560px; margin: 0 auto 36px; opacity: 0; animation: fadeUp 1.2s ease 0.8s forwards; }
+  .hero-btns { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; opacity: 0; animation: fadeUp 1.2s ease 1s forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; display: none; z-index: 0; }
+  .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(25,20,15,0.45), rgba(25,20,15,0.58)); }
+  .hero.has-photo .hero-bg { display: block; }
+  .hero.has-photo::before, .hero.has-photo::after { display: none; }
+  .hero.has-photo .hero-tag, .hero.has-photo h1, .hero.has-photo p.desc { color: #fff; }
+  .hero.has-photo .meaning { color: #f1d9a8; }
+  .hero.has-photo .btn-outline { color: #fff; border-color: #fff; }
+  .hero.has-photo .btn-outline:hover { background: #fff; color: var(--sage-dark); }
+  .hero.has-photo .scroll-cue { color: #fff; }
+  .scroll-cue { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); font-size: 1.6rem; color: var(--sage-dark); opacity: 0.5; animation: bounce 2.2s infinite; }
+  @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
+
+  .btn { display: inline-block; padding: 15px 36px; border-radius: 50px; text-decoration: none; font-size: 0.95rem; letter-spacing: 1px; transition: all 0.35s ease; cursor: pointer; border: none; font-family: inherit; }
+  .btn-primary { background: var(--sage-dark); color: var(--blanco); box-shadow: 0 8px 24px rgba(95,112,88,0.3); }
+  .btn-primary:hover { background: var(--acento); transform: translateY(-3px); }
+  .btn-outline { background: transparent; color: var(--sage-dark); border: 1.5px solid var(--sage-dark); }
+  .btn-outline:hover { background: var(--sage-dark); color: var(--blanco); }
+
+  section { padding: 110px 8%; max-width: 1200px; margin: 0 auto; }
+  .section-label { text-align: center; font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; color: var(--acento); margin-bottom: 12px; }
+  .section-title { text-align: center; font-size: clamp(2rem, 5vw, 2.8rem); color: var(--texto); margin-bottom: 50px; }
+  .section-title span { color: var(--sage-dark); font-style: italic; }
+
+  .todah-section { background: linear-gradient(135deg, var(--sage-dark), #4a5944); color: var(--crema); border-radius: 30px; text-align: center; position: relative; overflow: hidden; padding: 80px 40px; }
+  .todah-section::before { content: '✦'; position: absolute; font-size: 14rem; opacity: 0.06; top: -40px; right: -20px; }
+  .todah-word { font-size: clamp(3rem, 9vw, 6rem); font-style: italic; margin-bottom: 6px; letter-spacing: 2px; }
+  .todah-hebrew { font-size: 1.8rem; opacity: 0.7; margin-bottom: 22px; letter-spacing: 3px; }
+  .todah-text { max-width: 680px; margin: 0 auto; font-size: 1.15rem; opacity: 0.92; line-height: 1.9; }
+  .todah-divider { width: 60px; height: 1px; background: rgba(255,255,255,0.4); margin: 28px auto; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .about-img { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 24px; background: linear-gradient(135deg, var(--beige), var(--sage)); display: flex; align-items: center; justify-content: center; font-size: 5rem; box-shadow: 0 20px 50px rgba(95,112,88,0.2); overflow: hidden; }
+  .about-img img { width: 100%; height: 100%; object-fit: cover; }
+  .about-text p { color: var(--texto-suave); margin-bottom: 18px; font-size: 1.05rem; }
+  .about-quote { font-style: italic; color: var(--sage-dark); font-size: 1.2rem; border-left: 3px solid var(--acento); padding-left: 20px; margin-top: 24px; }
+  @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; gap: 35px; } }
+
+  .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .room-card { background: var(--blanco); border-radius: 22px; overflow: hidden; box-shadow: 0 12px 35px rgba(74,67,56,0.08); transition: transform 0.4s ease, box-shadow 0.4s ease; }
+  .room-card:hover { transform: translateY(-10px); box-shadow: 0 22px 50px rgba(74,67,56,0.15); }
+  .room-img { height: 280px; background: linear-gradient(135deg, var(--crema-2), var(--beige)); display: block; position: relative; overflow: hidden; filter: brightness(1.1) contrast(1.06) saturate(1.08) sepia(0.05); }
+  .slides { position: absolute; inset: 0; }
+  .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+  .slide.active { opacity: 1; }
+  .car-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 0.95rem; color: var(--texto-suave); text-align: center; }
+  .car-empty b { font-size: 2.2rem; font-weight: 400; }
+  .car-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: none; background: rgba(255,255,255,0.85); color: var(--sage-dark); font-size: 1.4rem; line-height: 1; cursor: pointer; transition: background 0.3s; display: flex; align-items: center; justify-content: center; }
+  .car-btn:hover { background: var(--blanco); }
+  .car-btn.prev { left: 12px; }
+  .car-btn.next { right: 12px; }
+  .car-dots { position: absolute; bottom: 12px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; gap: 7px; }
+  .car-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.55); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+  .car-dots span.on { background: #fff; transform: scale(1.25); }
+  .carousel.single .car-btn, .carousel.single .car-dots { display: none; }
+  .room-num { position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.88); color: var(--sage-dark); padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; letter-spacing: 1px; z-index: 3; }
+  .area-desc { font-size: 0.95rem; color: var(--texto-suave); }
+  .room-body { padding: 26px; }
+  .room-body h3 { color: var(--texto); font-size: 1.3rem; margin-bottom: 12px; }
+  .room-beds { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .room-beds span { font-size: 0.95rem; color: var(--texto-suave); display: flex; align-items: center; gap: 8px; }
+  .room-price { margin-top: 16px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .room-price .old { text-decoration: line-through; color: var(--texto-suave); font-size: 0.95rem; }
+  .room-price strong { font-size: 1.4rem; color: var(--sage-dark); font-weight: 600; }
+  .room-price small { color: var(--acento); font-size: 0.8rem; letter-spacing: 0.5px; }
+  .room-cap { display: inline-block; margin-top: 6px; font-size: 0.85rem; color: var(--acento); border: 1px solid var(--acento); padding: 4px 12px; border-radius: 20px; }
+  @media (max-width: 900px) { .rooms-grid { grid-template-columns: 1fr; } }
+
+  .promo-card { background: linear-gradient(135deg, var(--sage-dark), #4a5944); color: var(--crema); border-radius: 26px; padding: 44px 36px; text-align: center; box-shadow: 0 16px 40px rgba(95,112,88,0.25); position: relative; overflow: hidden; }
+  .promo-card::before { content: '✦'; position: absolute; font-size: 12rem; opacity: 0.07; top: -30px; left: -10px; }
+  .promo-badge { display: inline-block; background: var(--acento); color: #fff; font-size: 0.78rem; letter-spacing: 3px; padding: 6px 16px; border-radius: 20px; margin-bottom: 14px; }
+  .promo-card h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 12px; }
+  .promo-card h2 span { color: #f1d9a8; font-style: italic; }
+  .promo-card p { max-width: 560px; margin: 0 auto 24px; opacity: 0.95; }
+  .promo-card .btn-primary { background: var(--acento); }
+  .promo-card .btn-primary:hover { background: #fff; color: var(--sage-dark); }
+
+  .services-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
+  .service-card { text-align: center; padding: 36px 20px; background: var(--blanco); border-radius: 20px; transition: transform 0.35s ease, box-shadow 0.35s ease; box-shadow: 0 8px 24px rgba(74,67,56,0.06); }
+  .service-card:hover { transform: translateY(-8px); box-shadow: 0 18px 36px rgba(74,67,56,0.12); }
+  .service-icon { font-size: 2.6rem; margin-bottom: 16px; }
+  .service-card h3 { font-size: 1.05rem; color: var(--texto); margin-bottom: 8px; }
+  .service-card p { font-size: 0.9rem; color: var(--texto-suave); }
+  @media (max-width: 900px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .booking-section { background: var(--crema-2); border-radius: 30px; }
+  .booking-form { max-width: 700px; margin: 0 auto; background: var(--blanco); padding: 48px; border-radius: 24px; box-shadow: 0 20px 50px rgba(74,67,56,0.1); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .form-group { margin-bottom: 20px; display: flex; flex-direction: column; }
+  .form-group label { font-size: 0.85rem; color: var(--sage-dark); margin-bottom: 8px; letter-spacing: 0.5px; }
+  .form-group input, .form-group select, .form-group textarea { padding: 13px 16px; border: 1.5px solid var(--beige); border-radius: 12px; font-family: inherit; font-size: 0.95rem; background: var(--crema); color: var(--texto); transition: border-color 0.3s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--sage-dark); }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .submit-btn { width: 100%; padding: 16px; background: var(--sage-dark); color: var(--blanco); border: none; border-radius: 12px; font-size: 1rem; letter-spacing: 1px; cursor: pointer; transition: background 0.3s ease; margin-top: 8px; font-family: inherit; }
+  .submit-btn:hover { background: var(--acento); }
+  .form-success { display: none; text-align: center; padding: 30px; color: var(--sage-dark); }
+  .form-success .icon { font-size: 3rem; margin-bottom: 14px; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } .booking-form { padding: 32px 22px; } }
+
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .gallery-item { position: relative; aspect-ratio: 1; border-radius: 18px; background: linear-gradient(135deg, var(--crema-2), var(--beige)); transition: transform 0.4s ease, filter 0.4s ease; filter: brightness(1.1) contrast(1.06) saturate(1.08) sepia(0.05); overflow: hidden; background-size: cover; background-position: center; }
+  .gallery-item:hover { transform: scale(1.04); filter: brightness(1.16) contrast(1.08) saturate(1.12) sepia(0.05); }
+  .gal-empty { grid-column: 1 / -1; text-align: center; color: var(--texto-suave); }
+  @media (max-width: 700px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+  .contact-info { display: flex; flex-direction: column; gap: 24px; }
+  .contact-item { display: flex; gap: 16px; align-items: flex-start; }
+  .contact-item .ic { font-size: 1.6rem; background: var(--crema-2); width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .contact-item h4 { font-size: 1rem; color: var(--texto); margin-bottom: 4px; }
+  .contact-item p { color: var(--texto-suave); font-size: 0.95rem; }
+  .map-box { border-radius: 22px; overflow: hidden; min-height: 320px; }
+  .map-box iframe { width: 100%; height: 100%; min-height: 320px; border: none; border-radius: 22px; }
+  @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; gap: 35px; } }
+
+  footer { background: var(--sage-dark); color: var(--crema); text-align: center; padding: 50px 20px 30px; }
+  footer .footer-todah { font-style: italic; font-size: 1.4rem; margin-bottom: 8px; }
+  footer .footer-sub { font-size: 0.85rem; opacity: 0.75; margin-bottom: 24px; }
+  footer .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; flex-wrap: wrap; }
+  footer .footer-links a { color: var(--crema); text-decoration: none; font-size: 0.9rem; opacity: 0.85; }
+  footer .footer-links a:hover { opacity: 1; text-decoration: underline; }
+  footer .copy { font-size: 0.8rem; opacity: 0.6; }
+  .adm-link { margin-top: 14px; background: none; border: none; color: var(--crema); opacity: 0.45; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
+  .adm-link:hover { opacity: 0.9; }
+
+  /* ADMIN */
+  .admin-only { display: none; }
+  body.admin .admin-only { display: flex; }
+  .adm-tools { position: absolute; top: 12px; right: 12px; z-index: 5; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .gal-tools { gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .adm-btn { background: rgba(255,255,255,0.95); border: none; border-radius: 20px; padding: 8px 14px; font-size: 0.78rem; cursor: pointer; color: var(--sage-dark); font-family: inherit; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .adm-btn.danger { color: #a33; }
+  .gal-del { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.95); cursor: pointer; align-items: center; justify-content: center; z-index: 4; }
+  #adminBar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 3000; background: var(--sage-dark); color: #fff; padding: 10px 18px; border-radius: 30px; gap: 14px; align-items: center; font-size: 0.85rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+  #adminBar button { background: #fff; color: var(--sage-dark); border: none; border-radius: 20px; padding: 5px 12px; cursor: pointer; font-family: inherit; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 4000; padding: 20px; }
+  .modal.show { display: flex; }
+  .modal-box { background: var(--blanco); border-radius: 20px; padding: 32px; width: 100%; max-width: 360px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  .modal-box h3 { color: var(--sage-dark); margin-bottom: 18px; text-align: center; }
+  .modal-box input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--beige); border-radius: 10px; font-family: inherit; font-size: 0.95rem; margin-bottom: 12px; background: var(--crema); }
+  .modal-box .row { display: flex; gap: 10px; margin-top: 6px; }
+  .modal-box .row button { flex: 1; padding: 11px; border-radius: 10px; border: none; cursor: pointer; font-family: inherit; }
+  #loginEnter { background: var(--sage-dark); color: #fff; }
+  #loginCancel { background: var(--crema-2); color: var(--texto); }
+  #loginErr { color: #a33; font-size: 0.85rem; min-height: 1.2em; text-align: center; margin-top: 6px; }
+  #toast { position: fixed; top: 84px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(40,40,40,0.92); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 0.85rem; z-index: 5000; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; max-width: 90%; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Casa Todah <span>#2</span></div>
+  <button class="nav-toggle" id="navToggle">☰</button>
+  <ul id="navMenu">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#todah">Todah</a></li>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#habitaciones">Habitaciones</a></li>
+    <li><a href="#areas">Áreas</a></li>
+    <li><a href="#reservas">Reservas</a></li>
+    <li><a href="#galeria">Galería</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="inicio">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="adm-tools admin-only" style="top:90px; right:20px; z-index:6;">
+    <button type="button" class="adm-btn" onclick="pickFiles('portada')">📷 Cambiar foto de portada</button>
+    <button type="button" class="adm-btn danger" onclick="removePhoto('portada',0)">🗑 Quitar foto de portada</button>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">Bienvenido a</div>
+    <h1>Casa Todah #2</h1>
+    <div class="meaning">"Todah" significa Gracias</div>
+    <p class="desc">Un espacio sereno donde cada huésped es recibido con gratitud, para descansar, reconectar y sentirse en casa.</p>
+    <div class="hero-btns">
+      <a href="#reservas" class="btn btn-primary">Reservar ahora</a>
+      <a href="#habitaciones" class="btn btn-outline">Ver habitaciones</a>
+    </div>
+  </div>
+  <div class="scroll-cue">↓</div>
+</section>
+
+<section id="todah">
+  <div class="todah-section fade-in">
+    <div class="todah-word">Todah</div>
+    <div class="todah-hebrew">תּוֹדָה</div>
+    <div class="todah-divider"></div>
+    <p class="todah-text">Todah es una palabra hebrea que significa "gracias". Más que un nombre, es la esencia de esta casa: un recordatorio de que cada visita, cada descanso y cada momento compartido merece ser recibido con gratitud. Aquí, abrimos las puertas no solo para alojarte, sino para agradecerte por elegirnos como tu hogar temporal.</p>
+  </div>
+</section>
+
+<section id="nosotros">
+  <div class="section-label fade-in">Conócenos</div>
+  <h2 class="section-title fade-in">Sobre <span>Nosotros</span></h2>
+  <div class="about-grid">
+    <div class="about-img fade-in" id="aboutImg">
+      <span id="aboutEmoji">🏡</span>
+      <img id="aboutPhoto" alt="Frente de Casa Todah #2" style="display:none;">
+      <div class="adm-tools admin-only">
+        <button type="button" class="adm-btn" onclick="pickFiles('nosotros')">📷 Cambiar foto</button>
+        <button type="button" class="adm-btn danger" onclick="removePhoto('nosotros',0)">🗑 Quitar foto</button>
+      </div>
+    </div>
+    <div class="about-text fade-in">
+      <p>Casa Todah #2 nace de un deseo sencillo: crear un espacio donde las personas se sientan genuinamente bienvenidas y agradecidas por el simple hecho de tener un lugar de descanso.</p>
+      <p>Cada rincón de la casa fue pensado para ofrecer calma, calidez y la esencia de una casa guanacasteca a la antigua, en pleno corazón de Liberia. Aquí, la hospitalidad se vive como un acto de gratitud compartida entre quienes llegan y quienes reciben.</p>
+      <p class="about-quote">"Recibir con gratitud, descansar con gratitud, partir con gratitud."</p>
+    </div>
+  </div>
+</section>
+
+<section id="habitaciones">
+  <div class="section-label fade-in">Espacios para descansar</div>
+  <h2 class="section-title fade-in">Nuestras <span>Habitaciones</span></h2>
+  <div class="rooms-grid">
+    <div class="room-card fade-in">
+      <div class="room-img carousel" data-slot="hab1">
+        <div class="slides"></div>
+        <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+        <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+        <div class="car-dots"></div>
+        <span class="room-num">Habitación 1</span>
+      </div>
+      <div class="room-body">
+        <h3>Habitación 1</h3>
+        <div class="room-beds"><span>🛏️ Cama matrimonial</span><span>🛏️ Cama individual</span></div>
+        <span class="room-cap">Hasta 3 personas</span>
+        <div class="room-price"><span class="old">₡27.500</span><strong>₡25.000</strong><small>por noche · promoción</small></div>
+      </div>
+    </div>
+    <div class="room-card fade-in">
+      <div class="room-img carousel" data-slot="hab3">
+        <div class="slides"></div>
+        <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+        <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+        <div class="car-dots"></div>
+        <span class="room-num">Habitación 2</span>
+      </div>
+      <div class="room-body">
+        <h3>Habitación 2</h3>
+        <div class="room-beds"><span>🛏️ Cama matrimonial</span><span>🛏️ Cama matrimonial</span></div>
+        <span class="room-cap">Hasta 4 personas</span>
+        <div class="room-price"><span class="old">₡27.500</span><strong>₡23.000</strong><small>por noche · promoción</small></div>
+      </div>
+    </div>
+    <div class="room-card fade-in">
+      <div class="room-img carousel" data-slot="hab2">
+        <div class="slides"></div>
+        <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+        <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+        <div class="car-dots"></div>
+        <span class="room-num">Habitación 3</span>
+      </div>
+      <div class="room-body">
+        <h3>Habitación 3</h3>
+        <div class="room-beds"><span>🛏️ Cama matrimonial</span></div>
+        <span class="room-cap">Hasta 2 personas</span>
+        <div class="room-price"><span class="old">₡22.500</span><strong>₡20.000</strong><small>por noche · promoción</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="promocion" style="padding-top:0; padding-bottom:60px;">
+  <div class="promo-card fade-in">
+    <div class="promo-badge">PROMOCIÓN</div>
+    <h2>Casa completa, <span>10% de descuento</span></h2>
+    <p>¿Viajan en familia o en grupo? Reserven las 3 habitaciones y la casa es toda para ustedes, con un 10% de descuento.</p>
+    <a href="#reservas" class="btn btn-primary" onclick="document.querySelector('#bookingForm select').value='casa'">Reservar la casa completa</a>
+  </div>
+</section>
+
+<section id="areas">
+  <div class="section-label fade-in">Para compartir</div>
+  <h2 class="section-title fade-in">Áreas <span>Comunes</span></h2>
+  <div class="rooms-grid">
+    <div class="room-card fade-in">
+      <div class="room-img carousel" data-slot="sala">
+        <div class="slides"></div>
+        <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+        <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+        <div class="car-dots"></div>
+        <span class="room-num">Sala</span>
+      </div>
+      <div class="room-body"><h3>Sala</h3><p class="area-desc">Un espacio amplio para compartir, con sofá, TV y comedor.</p></div>
+    </div>
+    <div class="room-card fade-in">
+      <div class="room-img carousel" data-slot="cocina">
+        <div class="slides"></div>
+        <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+        <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+        <div class="car-dots"></div>
+        <span class="room-num">Cocina</span>
+      </div>
+      <div class="room-body"><h3>Cocina</h3><p class="area-desc">Para que cocines como en casa, con café, azúcar y lo básico.</p></div>
+    </div>
+    <div class="room-card fade-in">
+      <div class="room-img carousel" data-slot="bano">
+        <div class="slides"></div>
+        <button type="button" class="car-btn prev" aria-label="Anterior">‹</button>
+        <button type="button" class="car-btn next" aria-label="Siguiente">›</button>
+        <div class="car-dots"></div>
+        <span class="room-num">Baño</span>
+      </div>
+      <div class="room-body"><h3>Baño</h3><p class="area-desc">Con ducha, toallas y jabón incluidos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="section-label fade-in">Lo que ofrecemos</div>
+  <h2 class="section-title fade-in">Servicios y <span>Comodidades</span></h2>
+  <div class="services-grid">
+    <div class="service-card fade-in"><div class="service-icon">📶</div><h3>WiFi gratis</h3><p>Conexión disponible en toda la casa</p></div>
+    <div class="service-card fade-in"><div class="service-icon">🍳</div><h3>Cocina equipada</h3><p>Espacio para preparar tus alimentos, con café, azúcar y cositas básicas para que cocines como en casa</p></div>
+    <div class="service-card fade-in"><div class="service-icon">🌿</div><h3>Áreas verdes</h3><p>Espacios al aire libre para relajarse</p></div>
+    <div class="service-card fade-in"><div class="service-icon">🧺</div><h3>Ropa de cama</h3><p>Toallas, sábanas y jabón incluidos</p></div>
+    <div class="service-card fade-in"><div class="service-icon">🔒</div><h3>Seguridad</h3><p>Ambiente tranquilo y seguro</p></div>
+  </div>
+</section>
+
+<section id="reservas">
+  <div class="booking-section">
+    <div class="section-label fade-in">Tu descanso te espera</div>
+    <h2 class="section-title fade-in">Hacer una <span>Reserva</span></h2>
+    <p style="text-align:center; max-width:600px; margin:-20px auto 40px; color:var(--texto-suave); font-size:0.95rem;">💬 ¿Quieres confirmar disponibilidad antes de reservar? Escríbenos por WhatsApp al <strong>+506 8366 9899</strong> y con gusto te confirmamos las fechas libres.</p>
+    <div class="booking-form fade-in">
+      <form id="bookingForm">
+        <div class="form-row">
+          <div class="form-group"><label>Nombre completo</label><input type="text" required placeholder="Tu nombre"></div>
+          <div class="form-group"><label>Teléfono / WhatsApp</label><input type="tel" required placeholder="+506 0000 0000"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Fecha de llegada</label><input type="date" required></div>
+          <div class="form-group"><label>Fecha de salida</label><input type="date" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Habitación de preferencia</label>
+            <select required>
+              <option value="">Selecciona una opción</option>
+              <option value="hab1">Habitación 1 (matrimonial + individual)</option>
+              <option value="hab2">Habitación 2 (2 camas matrimoniales)</option>
+              <option value="hab3">Habitación 3 (matrimonial)</option>
+              <option value="casa">Casa completa (10% de descuento)</option>
+              <option value="cualquiera">Cualquiera disponible</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Número de huéspedes</label><input type="number" min="1" max="9" required placeholder="Ej. 2"></div>
+        </div>
+        <div class="form-group"><label>Correo electrónico</label><input type="email" required placeholder="tucorreo@ejemplo.com"></div>
+        <div class="form-group"><label>Mensaje adicional (opcional)</label><textarea placeholder="Cuéntanos algo más sobre tu visita..."></textarea></div>
+        <button type="submit" class="submit-btn">Enviar solicitud de reserva</button>
+      </form>
+      <div class="form-success" id="formSuccess">
+        <div class="icon">🙏</div>
+        <h3>¡Gracias por tu solicitud!</h3>
+        <p>Nos pondremos en contacto contigo pronto para confirmar tu reserva.</p>
+        <div style="margin-top:18px;">
+          <p style="font-size:0.9rem; color:var(--texto-suave); margin-bottom:10px;">Para que recibamos tu solicitud, envíala por WhatsApp (si no se abrió solo, toca aquí):</p>
+          <a id="whatsappBtn" href="#" target="_blank" class="btn btn-primary" style="display:inline-block; background:#25D366;">💬 Enviar solicitud por WhatsApp</a>
+        </div>
+        <div id="paypalBtnWrap" style="margin-top:18px; display:none;">
+          <p style="font-size:0.9rem; color:var(--texto-suave); margin-bottom:10px;" id="paypalLabel">Para confirmar tu reserva, puedes pagar el depósito aquí:</p>
+          <div id="paypalBtnContainer" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"></div>
+        </div>
+        <a id="calendarBtn" href="#" target="_blank" class="btn btn-outline" style="margin-top:12px; display:inline-block;">📅 Agregar a Google Calendar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="galeria">
+  <div class="section-label fade-in">Un vistazo</div>
+  <h2 class="section-title fade-in">Galería de <span>Fotos</span></h2>
+  <div class="gal-tools admin-only">
+    <button type="button" class="adm-btn" id="galAdd">📷 Agregar fotos a la galería</button>
+    <button type="button" class="adm-btn danger" id="galReset">↩ Restablecer galería</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<section id="contacto">
+  <div class="section-label fade-in">Visítanos</div>
+  <h2 class="section-title fade-in">Ubicación y <span>Contacto</span></h2>
+  <div class="contact-grid">
+    <div class="contact-info fade-in">
+      <div class="contact-item"><div class="ic">📍</div><div><h4>Dirección</h4><p>JHM8+R3J, Av. 7 Ricardo Jiménez Oreamuno, Barrio Los Cerros, Liberia, Guanacaste, Costa Rica<br>De la Veterinaria Solera, 100 mts norte</p></div></div>
+      <div class="contact-item"><div class="ic">📞</div><div><h4>Teléfono / WhatsApp</h4><p><a href="https://wa.me/50683669899" target="_blank" style="color:var(--sage-dark);">+506 8366 9899</a></p></div></div>
+      <div class="contact-item"><div class="ic">✉️</div><div><h4>Correo</h4><p><a href="mailto:todahbedbreakfast@gmail.com" style="color:var(--sage-dark);">todahbedbreakfast@gmail.com</a></p></div></div>
+      <div class="contact-item"><div class="ic">🕐</div><div><h4>Horario de atención</h4><p>Todos los días, 8:00 am - 8:00 pm</p></div></div>
+    </div>
+    <div class="map-box fade-in">
+      <iframe src="https://www.google.com/maps?q=JHM8%2BR3J,+Liberia,+Guanacaste,+Costa+Rica&output=embed" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-todah">Todah — Gracias</div>
+  <div class="footer-sub">Casa Todah #2 · Liberia, Guanacaste, Costa Rica</div>
+  <div class="footer-links">
+    <a href="#inicio">Inicio</a>
+    <a href="#habitaciones">Habitaciones</a>
+    <a href="#reservas">Reservas</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+  <div class="copy">© 2026 Casa Todah #2. Todos los derechos reservados.</div>
+  <button type="button" class="adm-link" id="adminLink">🔒 Administrar fotos</button>
+</footer>
+
+<div id="adminBar" class="admin-only"><span>🔓 Modo administrador</span><button type="button" id="adminExit">Salir</button></div>
+
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h3>Administrar fotos</h3>
+    <input type="text" id="loginUser" placeholder="Usuario" autocomplete="off">
+    <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="off">
+    <div id="loginErr"></div>
+    <div class="row"><button type="button" id="loginCancel">Cancelar</button><button type="button" id="loginEnter">Entrar</button></div>
+  </div>
+</div>
+<input type="file" id="filePicker" accept="image/*" multiple style="position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0;">
+<div id="toast"></div>
+
+<script>
+  /* ====== CONFIGURACIÓN DE ADMINISTRADOR ====== */
+  const ADMIN_USER = 'casatodah';
+  const ADMIN_PASS = 'Horchata88!';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const thumb = (id, w) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w;
+  const L = (w, ids) => ids.map(i => thumb(i, w));
+
+  const SECTIONS = {
+    hab1:   { label: 'Habitación 1', defaults: L(1600, ['1QVrn2Dxyo25BPcmNS6nBw6jXfH-s5T50', '19dJAjic3VBa0WGi98SJ7k9p_BPcmu63n']) },
+    hab2:   { label: 'Habitación 3', defaults: [] },
+    hab3:   { label: 'Habitación 2', defaults: L(1600, ['1JecX3-SgdC8rDnqY1TNFh-ahxekS9P1t', '1Z20uEsOPw8DZetGREE7wADlw7H95VU3L', '1d2aMIKbP_ym3MzCdQwspEC0g1HJBCaP_']) },
+    nosotros: { label: 'Casa Todah #2', defaults: [] },
+    portada: { label: 'Portada', defaults: [] },
+    sala:   { label: 'Sala', defaults: L(1600, ['1s9jLg3JK8lFdgAsHDSiEtMbx0hu7Cw4_', '1CNDJgAQ0bca_cAXNOdyJ-tS-ckQE5E_W', '1YxistteboeLUgWmgOlRaEZqO0lRxs4V4', '1QDUSSlsYMq8L_pwb51pNNBN52TMgOA2z', '1JTbEV6xtxKSSzf2Ga-fMCv1U8If9whgM']) },
+    cocina: { label: 'Cocina', defaults: L(1600, ['1csfnCzUxUYtLXbElw-Rug3ERt0a5KgRm']) },
+    bano:   { label: 'Baño', defaults: L(1600, ['1-SJiGLHgm5bxMNEGiNjsc7CkEkQvooi3', '1_q15-92-y9146Tw7s3ZR_tfqmCO-4vrE']) },
+    galeria:{ label: 'Galería', defaults: L(1200, ['1s9jLg3JK8lFdgAsHDSiEtMbx0hu7Cw4_', '1CNDJgAQ0bca_cAXNOdyJ-tS-ckQE5E_W', '1YxistteboeLUgWmgOlRaEZqO0lRxs4V4', '1QDUSSlsYMq8L_pwb51pNNBN52TMgOA2z', '1JTbEV6xtxKSSzf2Ga-fMCv1U8If9whgM', '1csfnCzUxUYtLXbElw-Rug3ERt0a5KgRm', '1_q15-92-y9146Tw7s3ZR_tfqmCO-4vrE', '1-SJiGLHgm5bxMNEGiNjsc7CkEkQvooi3', '1QVrn2Dxyo25BPcmNS6nBw6jXfH-s5T50', '19dJAjic3VBa0WGi98SJ7k9p_BPcmu63n', '1JecX3-SgdC8rDnqY1TNFh-ahxekS9P1t', '1Z20uEsOPw8DZetGREE7wADlw7H95VU3L']) }
+  };
+
+  const store = {};
+  const getList = (slot) => (store[slot] !== undefined ? store[slot] : SECTIONS[slot].defaults);
+
+  let toastT;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  /* ====== CARRUSELES ====== */
+  const carState = new Map();
+  function renderCarousel(el) {
+    const slot = el.dataset.slot, list = getList(slot);
+    const box = $('.slides', el), dotsBox = $('.car-dots', el);
+    const st = carState.get(el) || { idx: 0, timer: null };
+    clearInterval(st.timer);
+    box.innerHTML = ''; dotsBox.innerHTML = '';
+    carState.set(el, st);
+    if (!list.length) {
+      box.innerHTML = '<div class="car-empty"><b>📷</b>Fotos próximamente</div>';
+      el.classList.add('single'); return;
+    }
+    const slidesNow = () => $$('.slide', box);
+    function go(n) {
+      const slides = slidesNow(), dots = $$('span', dotsBox);
+      if (slides.length < 2) return;
+      slides[st.idx].classList.remove('active'); dots[st.idx].classList.remove('on');
+      st.idx = (n + slides.length) % slides.length;
+      slides[st.idx].classList.add('active'); dots[st.idx].classList.add('on');
+    }
+    function restart() {
+      clearInterval(st.timer);
+      if (slidesNow().length > 1) st.timer = setInterval(() => go(st.idx + 1), 5000);
+    }
+    function sync() {
+      const slides = slidesNow();
+      dotsBox.innerHTML = '';
+      clearInterval(st.timer);
+      if (!slides.length) {
+        box.innerHTML = '<div class="car-empty"><b>📷</b>Fotos próximamente</div>';
+        el.classList.add('single'); return;
+      }
+      st.idx = Math.min(st.idx, slides.length - 1);
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === st.idx);
+        const d = document.createElement('span');
+        if (i === st.idx) d.className = 'on';
+        d.onclick = () => { go(i); restart(); };
+        dotsBox.appendChild(d);
+      });
+      el.classList.toggle('single', slides.length < 2);
+      restart();
+    }
+    list.forEach((src, i) => {
+      const img = document.createElement('img');
+      img.className = 'slide';
+      img.alt = SECTIONS[slot].label;
+      img.dataset.i = i;
+      img.onerror = () => { img.remove(); sync(); };
+      box.appendChild(img);
+      img.src = src;
+    });
+    $('.prev', el).onclick = () => { go(st.idx - 1); restart(); };
+    $('.next', el).onclick = () => { go(st.idx + 1); restart(); };
+    sync();
+  }
+
+  function renderGallery() {
+    const grid = $('#galleryGrid'), list = getList('galeria');
+    grid.innerHTML = '';
+    if (!list.length) { grid.innerHTML = '<p class="gal-empty">Pronto agregaremos fotos.</p>'; return; }
+    list.forEach((src, i) => {
+      const d = document.createElement('div');
+      d.className = 'gallery-item';
+      d.style.backgroundImage = 'url("' + src + '")';
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'gal-del admin-only'; del.textContent = '🗑';
+      del.onclick = (e) => { e.stopPropagation(); removePhoto('galeria', i); };
+      d.appendChild(del); grid.appendChild(d);
+    });
+  }
+
+  function renderAbout() {
+    const img = $('#aboutPhoto'), emoji = $('#aboutEmoji'), list = getList('nosotros');
+    if (list.length) {
+      img.onerror = () => { img.style.display = 'none'; emoji.style.display = 'block'; };
+      img.src = list[list.length - 1];
+      img.style.display = 'block'; emoji.style.display = 'none';
+    } else {
+      img.style.display = 'none'; img.removeAttribute('src'); emoji.style.display = 'block';
+    }
+  }
+
+  function renderHero() {
+    const hero = $('#inicio'), bg = $('#heroBg'), list = getList('portada');
+    if (list.length) {
+      bg.style.backgroundImage = 'url("' + list[list.length - 1] + '")';
+      hero.classList.add('has-photo');
+    } else {
+      bg.style.backgroundImage = '';
+      hero.classList.remove('has-photo');
+    }
+  }
+
+  function renderSlot(slot) {
+    if (slot === 'galeria') renderGallery();
+    else if (slot === 'nosotros') renderAbout();
+    else if (slot === 'portada') renderHero();
+    else renderCarousel($('.carousel[data-slot="' + slot + '"]'));
+  }
+  function renderAll() { Object.keys(SECTIONS).forEach(renderSlot); }
+
+  /* ====== GUARDADO / SUBIDA DE FOTOS ====== */
+  async function commit(slot, list, msg) {
+    if ((slot === 'nosotros' || slot === 'portada') && list.length > 1) list = [list[list.length - 1]];
+    const json = JSON.stringify(list);
+    if (json.length > 4500000) { toast('Hay demasiadas fotos en esta sección. Quita alguna y vuelve a intentar.'); return false; }
+    store[slot] = list; renderSlot(slot);
+    if (!window.storage) { toast('Se ve ahora, pero no se guardó: el guardado solo funciona en la versión publicada con Claude.'); return true; }
+    try {
+      const r = await window.storage.set('photos:' + slot, json, true);
+      if (!r) throw new Error('fail');
+      toast(msg);
+    } catch (e) { toast('Se ve ahora, pero no se pudo guardar.'); }
+    return true;
+  }
+
+  function fileToDataUrl(file, maxW = 1100, q = 0.7) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onerror = () => rej(new Error('No se pudo leer el archivo'));
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const s = Math.min(1, maxW / img.width), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL('image/jpeg', q));
+          } catch (e) { rej(e); }
+        };
+        img.onerror = () => rej(new Error('formato de imagen no compatible'));
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function addFiles(slot, files) {
+    files = [...files]; if (!files.length) return;
+    toast('Procesando ' + files.length + ' foto(s)…');
+    const list = getList(slot).slice(); let added = 0;
+    for (const f of files) {
+      try { list.push(await fileToDataUrl(f)); added++; } catch (e) { toast('No se pudo procesar una foto: ' + (e && e.message ? e.message : 'error desconocido')); }
+    }
+    if (!added) return;
+    if (slot !== 'galeria') { const st = carState.get($('.carousel[data-slot="' + slot + '"]')); if (st) st.idx = list.length - 1; }
+    await commit(slot, list, '✅ ' + added + ' foto(s) guardada(s)');
+  }
+
+  let pickSlot = null;
+  function pickFiles(slot) {
+    pickSlot = slot;
+    const inp = $('#filePicker');
+    inp.value = '';
+    inp.click();
+  }
+  $('#filePicker').addEventListener('change', (e) => {
+    const files = [...e.target.files];
+    const slot = pickSlot;
+    e.target.value = '';
+    if (slot && files.length) addFiles(slot, files);
+    else toast('No se seleccionó ninguna foto.');
+  });
+
+  async function removePhoto(slot, idx) {
+    const list = getList(slot).slice();
+    if (idx < 0 || idx >= list.length) return;
+    list.splice(idx, 1);
+    await commit(slot, list, '🗑 Foto quitada');
+  }
+
+  async function swapSlots(a, b) {
+    const la = getList(a).slice(), lb = getList(b).slice();
+    await commit(a, lb, '⇄ Fotos intercambiadas');
+    await commit(b, la, '⇄ Fotos intercambiadas');
+  }
+
+  async function resetSlot(slot) {
+    delete store[slot];
+    if (window.storage) { try { await window.storage.delete('photos:' + slot, true); } catch (e) {} }
+    renderSlot(slot); toast('Fotos originales restauradas');
+  }
+
+  async function loadStore() {
+    if (!window.storage) return;
+    for (const slot of Object.keys(SECTIONS)) {
+      try {
+        const r = await window.storage.get('photos:' + slot, true);
+        if (r && r.value) store[slot] = JSON.parse(r.value);
+      } catch (e) { /* sin fotos guardadas */ }
+    }
+    renderAll();
+  }
+
+  /* ====== PANEL DE ADMINISTRADOR ====== */
+  $$('.carousel[data-slot]').forEach(el => {
+    const slot = el.dataset.slot;
+    const bar = document.createElement('div');
+    bar.className = 'adm-tools admin-only';
+    bar.innerHTML = '<button type="button" class="adm-btn add">📷 Agregar fotos</button>' +
+      '<button type="button" class="adm-btn danger del">🗑 Quitar esta foto</button>' +
+      '<button type="button" class="adm-btn rst">↩ Restablecer</button>';
+    el.appendChild(bar);
+    if (slot === 'hab2' || slot === 'hab3') {
+      const other = slot === 'hab2' ? 'hab3' : 'hab2';
+      const sw = document.createElement('button');
+      sw.type = 'button'; sw.className = 'adm-btn';
+      sw.textContent = '⇄ Intercambiar con ' + SECTIONS[other].label;
+      sw.onclick = () => swapSlots('hab2', 'hab3');
+      bar.appendChild(sw);
+    }
+    $('.add', bar).onclick = () => pickFiles(slot);
+    $('.del', bar).onclick = () => { const act = $('.slide.active', el); removePhoto(slot, act ? +act.dataset.i : 0); };
+    $('.rst', bar).onclick = () => resetSlot(slot);
+  });
+  $('#galAdd').onclick = () => pickFiles('galeria');
+  $('#galReset').onclick = () => resetSlot('galeria');
+
+  function openLogin() { $('#loginModal').classList.add('show'); $('#loginErr').textContent = ''; $('#loginUser').focus(); }
+  function closeLogin() { $('#loginModal').classList.remove('show'); }
+  function tryLogin() {
+    if ($('#loginUser').value.trim() === ADMIN_USER && $('#loginPass').value === ADMIN_PASS) {
+      document.body.classList.add('admin'); closeLogin(); $('#loginPass').value = '';
+      toast('Modo administrador activado');
+    } else { $('#loginErr').textContent = 'Usuario o contraseña incorrectos'; }
+  }
+  $('#adminLink').onclick = openLogin;
+  $('#loginCancel').onclick = closeLogin;
+  $('#loginEnter').onclick = tryLogin;
+  $('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+  $('#adminExit').onclick = () => { document.body.classList.remove('admin'); toast('Saliste del modo administrador'); };
+
+  /* ====== NAVEGACIÓN Y EFECTOS ====== */
+  const navToggle = $('#navToggle'), navMenu = $('#navMenu');
+  navToggle.addEventListener('click', () => navMenu.classList.toggle('open'));
+  $$('a', navMenu).forEach(link => link.addEventListener('click', () => navMenu.classList.remove('open')));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  $$('.fade-in').forEach(el => observer.observe(el));
+
+  $$('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      const href = this.getAttribute('href');
+      if (!href || href === '#') return;
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) window.scrollTo({ top: target.offsetTop - 70, behavior: 'smooth' });
+    });
+  });
+
+  /* ====== FORMULARIO DE RESERVAS ====== */
+  const bookingForm = $('#bookingForm'), formSuccess = $('#formSuccess');
+  bookingForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inputs = $$('input, select, textarea', bookingForm);
+    const nombre = inputs[0].value, llegada = inputs[2].value, salida = inputs[3].value;
+    const fmt = (d) => d.replace(/-/g, '');
+    const startDate = llegada ? fmt(llegada) : '';
+    const endDate = salida ? fmt(salida) : startDate;
+    const calTitle = encodeURIComponent('Reserva Casa Todah #2 - ' + nombre);
+    const calDetails = encodeURIComponent('Solicitud de reserva en Casa Todah #2. Habitación: ' + inputs[4].value);
+    $('#calendarBtn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + calTitle + '&dates=' + startDate + '/' + endDate + '&details=' + calDetails;
+
+    const roomText = inputs[4].options[inputs[4].selectedIndex].text;
+    const waMsg = 'Hola, quiero solicitar una reserva en Casa Todah #2:\n' +
+      '• Nombre: ' + nombre + '\n' +
+      '• Teléfono: ' + inputs[1].value + '\n' +
+      '• Llegada: ' + llegada + '\n' +
+      '• Salida: ' + salida + '\n' +
+      '• Habitación: ' + roomText + '\n' +
+      '• Huéspedes: ' + inputs[5].value + '\n' +
+      '• Correo: ' + inputs[6].value + '\n' +
+      '• Mensaje: ' + (inputs[7].value || 'Sin mensaje adicional');
+    const waUrl = 'https://wa.me/50683669899?text=' + encodeURIComponent(waMsg);
+    $('#whatsappBtn').href = waUrl;
+    window.open(waUrl, '_blank');
+
+    const paypalLinks = {
+      hab1: 'https://www.paypal.com/ncp/payment/AHZC2DQTDPFVA',
+      hab2: 'https://www.paypal.com/ncp/payment/J4YBTVJDJDGJ2',
+      hab3: 'https://www.paypal.com/ncp/payment/GCVERUUNZMMFN'
+    };
+    const roomLabels = { hab1: 'Habitación 1', hab2: 'Habitación 2', hab3: 'Habitación 3' };
+    const wrap = $('#paypalBtnWrap'), cont = $('#paypalBtnContainer'), label = $('#paypalLabel');
+    const sel = inputs[4].value;
+    cont.innerHTML = '';
+    if (sel === 'cualquiera') {
+      label.textContent = 'Elige una habitación para pagar el depósito y confirmar tu reserva:';
+      Object.keys(paypalLinks).forEach(key => {
+        const a = document.createElement('a');
+        a.href = paypalLinks[key]; a.target = '_blank'; a.className = 'btn btn-primary';
+        a.style.display = 'inline-block'; a.textContent = '💳 ' + roomLabels[key];
+        cont.appendChild(a);
+      });
+      wrap.style.display = 'block';
+    } else if (paypalLinks[sel]) {
+      label.textContent = 'Para confirmar tu reserva, puedes pagar el depósito aquí:';
+      const a = document.createElement('a');
+      a.href = paypalLinks[sel]; a.target = '_blank'; a.className = 'btn btn-primary';
+      a.style.display = 'inline-block'; a.textContent = '💳 Pagar depósito';
+      cont.appendChild(a);
+      wrap.style.display = 'block';
+    } else if (sel === 'casa') {
+      label.textContent = 'Reservaste la casa completa con 10% de descuento. Te confirmaremos por WhatsApp el monto del depósito con tu descuento aplicado.';
+      wrap.style.display = 'block';
+    } else { wrap.style.display = 'none'; }
+
+    bookingForm.style.display = 'none';
+    formSuccess.style.display = 'block';
+    setTimeout(() => { bookingForm.reset(); bookingForm.style.display = 'block'; formSuccess.style.display = 'none'; }, 60000);
+  });
+
+  /* ====== ARRANQUE ====== */
+  renderAll();
+  loadStore();
+</script>
+</body>
+</html>
